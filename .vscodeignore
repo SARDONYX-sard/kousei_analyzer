@@ -6,6 +6,7 @@
 !LICENSE-*
 !THIRD_PARTY_NOTICES.md
 !kousei.schema.json
+!resources/icon.png
 
 # The bundled extension (see extension/vite.config.ts) and the server (see `node tasks.cjs build`).
 !build/extension.cjs

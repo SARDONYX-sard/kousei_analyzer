@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="resources/icon.png" alt="赤いチェックの付いた原稿用紙" width="128" height="128">
+</p>
+
 # kousei_analyzer
 
 日本語の文章を校正するVS Code拡張です。誤字、冗長な表現、表記ゆれなどを書いている間に指摘し、修正できます。

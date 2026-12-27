@@ -6,6 +6,11 @@
   "publisher": "SARDONYX",
   "private": true,
   "license": "MIT OR Apache-2.0",
+  "icon": "resources/icon.png",
+  "galleryBanner": {
+    "color": "#1f2a44",
+    "theme": "dark"
+  },
   "type": "module",
   "repository": {
     "type": "git",
