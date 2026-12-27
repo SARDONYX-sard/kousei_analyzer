@@ -1,0 +1,13 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      // Unminified extension with a source map, and a debug build of the server.
+      "label": "npm: debug",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "debug"],
+      "problemMatcher": []
+    }
+  ]
+}

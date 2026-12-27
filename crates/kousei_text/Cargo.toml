@@ -1,0 +1,16 @@
+[package]
+name                   = "kousei_text"
+version                = "0.0.0"
+description            = "The Japanese prose of a file, with where each part of it is in the source."
+authors.workspace      = true
+edition.workspace      = true
+license.workspace      = true
+publish                = false
+repository.workspace   = true
+rust-version.workspace = true
+
+[dependencies]
+pulldown-cmark.workspace = true
+
+[lints]
+workspace = true

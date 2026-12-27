@@ -1,0 +1,17 @@
+[package]
+name                   = "kousei_ide"
+version                = "0.0.0"
+description            = "Editor features: diagnostics and fixes of a document."
+authors.workspace      = true
+edition.workspace      = true
+license.workspace      = true
+publish                = false
+repository.workspace   = true
+rust-version.workspace = true
+
+[dependencies]
+kousei_lint.workspace = true
+kousei_text.workspace = true
+
+[lints]
+workspace = true

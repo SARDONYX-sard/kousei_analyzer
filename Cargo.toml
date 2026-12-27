@@ -1,0 +1,70 @@
+[workspace]
+default-members = ["crates/kousei_analyzer"]
+members         = ["crates/*"]
+resolver        = "3"
+
+[workspace.package]
+authors      = ["SARDONYX"]
+edition      = "2024"
+license      = "MIT OR Apache-2.0"
+repository   = "https://github.com/SARDONYX-sard/kousei_analyzer"
+rust-version = "1.100"
+
+[workspace.dependencies]
+# local crates
+kousei_ide   = { path = "./crates/kousei_ide" }
+kousei_lint  = { path = "./crates/kousei_lint" }
+kousei_morph = { path = "./crates/kousei_morph" }
+kousei_text  = { path = "./crates/kousei_text" }
+
+# non-local crates
+aho-corasick      = "1.1"
+anyhow            = "1.0"
+env_logger        = "0.11"
+ignore            = "0.4"
+lindera           = { version = "7.0.0", default-features = false, features = ["embed-ipadic"] }
+log               = "0.4"
+lsp-server        = "0.10.0"
+lsp-types         = "0.97"
+pulldown-cmark    = { version = "0.13", default-features = false }
+rustc-hash        = "2.1"
+serde             = { version = "1.0", features = ["derive"] }
+serde-saphyr      = { version = "2.1", default-features = false, features = ["deserialize"] }
+serde_json        = { version = "1.0", features = ["preserve_order"] }
+toml              = "1.1"
+url               = "2.5"
+
+# Debug information was most of `target/debug` (`.pdb` and `.rlib`), and old builds of it are never removed.
+[profile.dev]
+# Backtraces still have the file and the line. For the values of variables in a debugger, set it to `true`.
+debug = "line-tables-only"
+
+# The dependencies: nobody steps through them.
+[profile.dev.package."*"]
+debug = false
+
+# Used by the release workflow.
+[profile.release-lto]
+codegen-units = 1
+inherits      = "release"
+lto           = true
+strip         = true
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all      = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+
+# No panic, and no silent loss of numbers
+arithmetic_side_effects = "deny"
+as_conversions          = "deny"
+expect_used             = "deny"
+float_cmp               = "deny"
+panic                   = "deny"
+unwrap_in_result        = "deny"
+unwrap_used             = "deny"
+
+# Its suggestion needs the type of the elements: `assert_eq!(found, [] as [&str; 0])`
+assert_is_empty = "allow"

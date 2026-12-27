@@ -1,0 +1,154 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "kousei.toml",
+  "description": "kousei_analyzerの設定",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "allow": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "指摘しない語。例: [\"エディタ\"]"
+    },
+    "rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "ルールごとの有効・無効。上限のあるルールには数も書けます。例: { \"max-ten\": 5 }",
+      "properties": {
+        "typo": {
+          "type": "boolean",
+          "default": true,
+          "description": "誤字や慣用句の誤用（アボガド → アボカド）"
+        },
+        "duplicate-meaning": {
+          "type": "boolean",
+          "default": true,
+          "description": "意味が重なる言葉（重言）（製造メーカー → メーカー）"
+        },
+        "redundant-expression": {
+          "type": "boolean",
+          "default": true,
+          "description": "冗長な表現や二重敬語（おっしゃられる → おっしゃる）"
+        },
+        "open-kanji": {
+          "type": "boolean",
+          "default": true,
+          "description": "ひらがなで書くと読みやすい漢字（予め → あらかじめ）"
+        },
+        "long-vowel": {
+          "type": "boolean",
+          "default": true,
+          "description": "語尾の長音がない外来語（エディタ → エディター）"
+        },
+        "proper-noun": {
+          "type": "boolean",
+          "default": true,
+          "description": "社名やブランド名の表記（キャノン → キヤノン）"
+        },
+        "tech-term": {
+          "type": "boolean",
+          "default": true,
+          "description": "技術用語の表記（Javascript → JavaScript）"
+        },
+        "no-hankaku-kana": {
+          "type": "boolean",
+          "default": true,
+          "description": "半角カタカナ（ｶﾞｲﾄﾞ → ガイド）"
+        },
+        "no-zenkaku-alnum": {
+          "type": "boolean",
+          "default": true,
+          "description": "全角の英数字（ＪＩＳ → JIS）"
+        },
+        "no-nfd": {
+          "type": "boolean",
+          "default": true,
+          "description": "文字と分かれた濁点・半濁点（か + ゛ → が）"
+        },
+        "no-kangxi-radicals": {
+          "type": "boolean",
+          "default": true,
+          "description": "漢字に見える康熙部首（⽇本 → 日本）"
+        },
+        "no-invalid-control-character": {
+          "type": "boolean",
+          "default": true,
+          "description": "制御文字（U+0008）"
+        },
+        "no-zero-width-spaces": {
+          "type": "boolean",
+          "default": true,
+          "description": "見えない空白（U+200B）"
+        },
+        "no-space-between-ja-and-ascii": {
+          "type": "boolean",
+          "default": false,
+          "description": "日本語と英数字の間の空白（Rust で書く → Rustで書く）"
+        },
+        "max-ten": {
+          "type": [
+            "boolean",
+            "integer"
+          ],
+          "minimum": 0,
+          "default": true,
+          "description": "1文の読点が多すぎる（上限の既定は4）"
+        },
+        "sentence-length": {
+          "type": [
+            "boolean",
+            "integer"
+          ],
+          "minimum": 0,
+          "default": false,
+          "description": "1文が長すぎる（上限の既定は100文字）"
+        },
+        "no-dropping-the-ra": {
+          "type": "boolean",
+          "default": true,
+          "description": "ら抜き言葉（見れる → 見られる）"
+        },
+        "no-double-negative-ja": {
+          "type": "boolean",
+          "default": true,
+          "description": "二重否定（なくはない）"
+        },
+        "no-doubled-conjunctive-particle-ga": {
+          "type": "boolean",
+          "default": true,
+          "description": "1文に2回以上の逆接の「が」（〜したが、〜だが）"
+        },
+        "no-doubled-conjunction": {
+          "type": "boolean",
+          "default": true,
+          "description": "続けて使われた同じ接続詞（しかし〜。しかし〜。）"
+        },
+        "no-doubled-joshi": {
+          "type": "boolean",
+          "default": false,
+          "description": "近くで繰り返された同じ助詞（材料不足で代替素材で作る）"
+        },
+        "ja-no-successive-word": {
+          "type": "boolean",
+          "default": true,
+          "description": "2回続いた同じ語（これはは）"
+        },
+        "ja-no-weak-phrase": {
+          "type": "boolean",
+          "default": true,
+          "description": "弱い表現（〜かもしれない、〜と思う）"
+        },
+        "no-mix-dearu-desumasu": {
+          "type": "boolean",
+          "default": true,
+          "description": "「ですます」調と「である」調の混在（本である。本です。）"
+        }
+      }
+    }
+  }
+}

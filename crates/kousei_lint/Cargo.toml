@@ -1,0 +1,20 @@
+[package]
+name                   = "kousei_lint"
+version                = "0.0.0"
+description            = "The proofreading rules."
+authors.workspace      = true
+edition.workspace      = true
+license.workspace      = true
+publish                = false
+repository.workspace   = true
+rust-version.workspace = true
+
+[dependencies]
+kousei_morph.workspace = true
+kousei_text.workspace  = true
+
+aho-corasick.workspace = true
+serde.workspace        = true
+
+[lints]
+workspace = true

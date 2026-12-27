@@ -1,0 +1,30 @@
+[package]
+name                   = "kousei_analyzer"
+version                = "0.1.0"
+description            = "Language server and command line tool that proofreads Japanese."
+authors.workspace      = true
+edition.workspace      = true
+license.workspace      = true
+publish                = false
+repository.workspace   = true
+rust-version.workspace = true
+
+[dependencies]
+kousei_ide.workspace  = true
+kousei_lint.workspace = true
+kousei_text.workspace = true
+
+anyhow.workspace            = true
+env_logger.workspace        = true
+ignore.workspace            = true
+log.workspace               = true
+lsp-server.workspace        = true
+lsp-types.workspace         = true
+rustc-hash.workspace        = true
+serde.workspace             = true
+serde_json.workspace        = true
+toml.workspace              = true
+url.workspace               = true
+
+[lints]
+workspace = true
