@@ -18,7 +18,7 @@ use std::ops::Range;
 use kousei_text::{Format, Prose};
 
 pub use self::{
-    config::{Config, Setting, Settings, UnknownRule},
+    config::{Config, Level, Setting, Settings, Severity, UnknownRule},
     rule::{Info, Rule},
 };
 
@@ -26,6 +26,7 @@ pub use self::{
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Finding {
     pub rule: Rule,
+    pub severity: Severity,
     /// Bytes of the source.
     pub range: Range<usize>,
     /// For the user, in Japanese.
@@ -77,6 +78,7 @@ fn located(prose: &Prose<'_>, hits: Vec<Hit>, config: &Config) -> impl Iterator<
         let is_allowed = allowed.iter().any(|word| word.start <= hit.range.start && hit.range.end <= word.end);
         (!is_allowed).then(|| Finding {
             rule: hit.rule,
+            severity: config.severity(hit.rule),
             range: prose.source_range(&hit.range),
             message: hit.message,
             fix: hit.fix.filter(|_| prose.is_verbatim(&hit.range)),

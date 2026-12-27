@@ -7,11 +7,12 @@ use std::{
 use anyhow::Context as _;
 use ignore::WalkBuilder;
 use kousei_ide::Document;
-use kousei_lint::{Rule, Settings};
+use kousei_lint::{Rule, Settings, Severity};
 use kousei_text::Format;
 
 use crate::config_file::config_for;
 
+/// Fails for an error or a warning.
 pub(crate) fn check(paths: &[String]) -> anyhow::Result<ExitCode> {
     let mut is_clean = true;
     for file in files(paths)? {
@@ -19,8 +20,9 @@ pub(crate) fn check(paths: &[String]) -> anyhow::Result<ExitCode> {
         for finding in document.findings() {
             let start = document.position(finding.range.start);
             let (line, column) = (start.line.saturating_add(1), start.column.saturating_add(1));
-            println!("{}:{line}:{column}: {} [{}]", file.display(), finding.message, finding.rule.id());
-            is_clean = false;
+            let (severity, rule) = (finding.severity.id(), finding.rule.id());
+            println!("{}:{line}:{column}: {severity}: {} [{rule}]", file.display(), finding.message);
+            is_clean &= finding.severity > Severity::Warn;
         }
     }
     Ok(if is_clean { ExitCode::SUCCESS } else { ExitCode::FAILURE })

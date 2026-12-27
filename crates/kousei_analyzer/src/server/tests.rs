@@ -7,19 +7,35 @@ use super::*;
 const URI: &str = "untitled:a";
 
 /// Runs a server on `messages`, then stops it. Returns all that it has sent.
+///
+/// Each message has its answer before the next one goes out: a request a response, all else new diagnostics. The server
+/// would take those that wait together as one change.
 fn session(messages: Vec<Message>) -> Vec<Message> {
     let (server, client) = Connection::memory();
     let thread = std::thread::spawn(move || serve(&server, Some(json!({ "hasCommands": true }))));
+    let mut sent = Vec::new();
     for message in messages {
+        let is_request = matches!(message, Message::Request(_));
         client.sender.send(message).unwrap();
-        // Time to answer, so that the messages do not become one.
-        std::thread::sleep(Duration::from_millis(20));
+        loop {
+            // Far more than a slow machine needs: only a server that does not answer takes that long.
+            let answer = client.receiver.recv_timeout(Duration::from_secs(30)).unwrap();
+            let is_last = match &answer {
+                Message::Notification(notification) => !is_request && notification.method == PublishDiagnostics::METHOD,
+                _ => is_request,
+            };
+            sent.push(answer);
+            if is_last {
+                break;
+            }
+        }
     }
 
     client.sender.send(Request::new(99.into(), "shutdown".to_owned(), json!(null)).into()).unwrap();
     client.sender.send(notification("exit", json!(null))).unwrap();
     thread.join().unwrap().unwrap();
-    client.receiver.iter().collect()
+    sent.extend(client.receiver.iter());
+    sent
 }
 
 fn notification(method: &str, params: Value) -> Message {
@@ -107,4 +123,19 @@ fn diagnostics_follow_the_settings() {
         |message| matches!(message, Message::Notification(notification) if notification.method == ShowMessage::METHOD),
     );
     assert_eq!(errors.count(), 1);
+}
+
+#[test]
+fn severities_are_sent() {
+    let settings = json!({ "severity": "info", "rules": { "typo": "error" } });
+    let sent = session(vec![
+        open("予めアボガドを買う。"),
+        notification("workspace/didChangeConfiguration", json!({ "settings": settings })),
+    ]);
+    let last = sent.iter().rev().find_map(|message| match message {
+        Message::Notification(notification) => notification.params["diagnostics"].as_array(),
+        _ => None,
+    });
+    let severities: Vec<_> = last.unwrap().iter().map(|diagnostic| diagnostic["severity"].clone()).collect();
+    assert_eq!(severities, [json!(3), json!(1)]);
 }

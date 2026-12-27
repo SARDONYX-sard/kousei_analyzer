@@ -5,8 +5,9 @@ const config = () => vscode.workspace.getConfiguration("kousei");
 /** What the server is told: see `ClientOptions` in crates/kousei_analyzer/src/server.rs. */
 export function serverSettings(): Record<string, unknown> {
   return {
+    severity: config().get<string>("severity", "warn"),
     allow: config().get<string[]>("allow", []),
-    rules: config().get<Record<string, boolean | number>>("rules", {}),
+    rules: config().get<Record<string, unknown>>("rules", {}),
     hasCommands: true,
   };
 }

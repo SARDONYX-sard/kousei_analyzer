@@ -27,19 +27,34 @@
 
 ## 設定
 
-VS Codeの設定`kousei.allow`と`kousei.rules`か、プロジェクトの`kousei.toml`に書きます。同じルールが両方にあれば`kousei.toml`が優先です。
+VS Codeの設定`kousei.severity`、`kousei.allow`、`kousei.rules`か、プロジェクトの`kousei.toml`に書きます。同じルールが両方にあれば`kousei.toml`が優先です。
 
 ```toml
 # 指摘しない語
 allow = ["エディタ"]
+# ルールごとに指定しない場合の重要度。既定は"warn"
+severity = "info"
 
 [rules]
-ja-no-weak-phrase = false # 無効にする
-sentence-length   = true  # 有効にする
-max-ten           = 5     # 上限を変える
+ja-no-weak-phrase = false   # 無効にする
+no-doubled-joshi  = true    # 有効にする
+typo              = "error" # 重要度を変える
+max-ten           = 5       # 上限を変える
+sentence-length   = { limit = 80, severity = "hint" }
 ```
 
+重要度は`error`、`warn`、`info`、`hint`の4つです。無効のルールも、重要度か上限を書けば有効になります。
+
 `kousei.toml`は、校正するファイルから親ディレクトリへ順に探し、最初に見つかったものだけを使います。
+
+## 停止と再起動
+
+コマンドパレットから実行します。
+
+- 「校正: サーバーを停止（指摘を消す）」: 校正をやめ、指摘をすべて消します。
+- 「校正: サーバーを再起動（すべて再検査）」: 新しいプロセスで一から検査し直します。停止後や異常終了後にも使えます。
+
+停止中はステータスバーに表示が出ます。クリックすると再び始まります。
 
 ## ルール
 
@@ -77,7 +92,7 @@ max-ten           = 5     # 上限を変える
 拡張と同じ実行ファイルを、ターミナルやCIでも使えます。
 
 ```console
-kousei_analyzer check docs readme.md  # 指摘があれば終了コード1
+kousei_analyzer check docs readme.md  # errorかwarnの指摘があれば終了コード1
 kousei_analyzer fix docs              # 修正できるものをファイルに書き込む
 kousei_analyzer rules                 # ルールの一覧
 ```

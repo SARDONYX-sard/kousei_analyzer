@@ -12,7 +12,7 @@ use std::{
 
 use anyhow::Context as _;
 use kousei_ide::Document;
-use kousei_lint::{Config, Setting, Settings};
+use kousei_lint::{Config, Setting, Settings, Severity};
 use kousei_text::Format;
 use lsp_server::{Connection, ErrorCode, Message, Notification, Request, Response};
 use lsp_types::{
@@ -39,6 +39,7 @@ const MAX_LEN: usize = 1024 * 1024;
 #[derive(Default, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 struct ClientOptions {
+    severity: Option<Severity>,
     allow: Vec<String>,
     rules: BTreeMap<String, Setting>,
     /// The client has the commands of [`actions`] that change its settings.
@@ -208,8 +209,9 @@ impl Server<'_> {
 
     fn set_options(&mut self, options: Option<Value>) {
         let options: ClientOptions = options.and_then(read).unwrap_or_default();
-        self.settings = Settings { schema: None, allow: options.allow, rules: options.rules };
-        self.has_commands = options.has_commands;
+        let ClientOptions { severity, allow, rules, has_commands } = options;
+        self.settings = Settings { schema: None, severity, allow, rules };
+        self.has_commands = has_commands;
     }
 
     /// The settings have changed: everything is proofread again.

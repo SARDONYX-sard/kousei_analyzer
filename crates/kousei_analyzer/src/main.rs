@@ -12,7 +12,7 @@ Proofreads Japanese in Markdown, text and JSON files.
 
 usage:
   kousei_analyzer                   the language server, over stdio
-  kousei_analyzer check <path>...   prints the findings; exits with 1 if there are any
+  kousei_analyzer check <path>...   prints the findings; exits with 1 for errors and warnings
   kousei_analyzer fix <path>...     corrects what is clear, in the files
   kousei_analyzer rules             lists the rules
 

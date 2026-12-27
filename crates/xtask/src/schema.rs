@@ -4,7 +4,7 @@
 use std::fmt::Write as _;
 
 use anyhow::Context as _;
-use kousei_lint::Rule;
+use kousei_lint::{Rule, Severity};
 use serde_json::{Map, Value, json};
 
 /// `kousei.schema.json`
@@ -17,18 +17,24 @@ pub(crate) fn config() -> anyhow::Result<String> {
         "additionalProperties": false,
         "properties": {
             "$schema": { "type": "string" },
+            "severity": severity("ルールごとに指定しない場合の重要度。"),
             "allow": allow(),
             "rules": rules(),
         },
     }))
 }
 
-/// `old` with the settings `kousei.allow` and `kousei.rules` of the rules as they are now.
+/// `old` with the settings `kousei.severity`, `kousei.allow` and `kousei.rules` of the rules as they are now.
 pub(crate) fn package_json(old: &str) -> anyhow::Result<String> {
     let mut package: Value = serde_json::from_str(old).context("package.json")?;
     let settings = package.pointer_mut("/contributes/configuration/properties").and_then(Value::as_object_mut);
     let settings = settings.context("package.json has no `contributes.configuration.properties`")?;
-    for (name, mut schema, default) in [("kousei.allow", allow(), json!([])), ("kousei.rules", rules(), json!({}))] {
+    let all = [
+        ("kousei.severity", severity("ルールごとに指定しない場合の重要度。"), json!(Severity::Warn.id())),
+        ("kousei.allow", allow(), json!([])),
+        ("kousei.rules", rules(), json!({})),
+    ];
+    for (name, mut schema, default) in all {
         schema["default"] = default;
         schema["scope"] = json!("window");
         settings.insert(name.to_owned(), schema);
@@ -60,14 +66,25 @@ fn allow() -> Value {
     })
 }
 
+fn severity(description: &str) -> Value {
+    json!({ "type": "string", "enum": Severity::ALL.map(Severity::id), "description": description })
+}
+
 fn rules() -> Value {
     let properties: Map<String, Value> = Rule::ALL
         .iter()
         .map(|rule| {
             let info = rule.info();
+            let severity = severity("重要度");
+            let limit = json!({ "type": "integer", "minimum": 0, "description": "上限" });
+            let level = json!({
+                "type": "object",
+                "additionalProperties": false,
+                "properties": { "limit": limit, "severity": severity },
+            });
             let mut schema = match info.limit {
-                Some(_) => json!({ "type": ["boolean", "integer"], "minimum": 0 }),
-                None => json!({ "type": "boolean" }),
+                Some(_) => json!({ "anyOf": [{ "type": "boolean" }, severity, limit, level] }),
+                None => json!({ "anyOf": [{ "type": "boolean" }, severity] }),
             };
             schema["default"] = json!(info.is_default);
             schema["description"] = json!(format!("{}（{}）", info.about, info.example));
@@ -77,7 +94,7 @@ fn rules() -> Value {
     json!({
         "type": "object",
         "additionalProperties": false,
-        "description": "ルールごとの有効・無効。上限のあるルールには数も書けます。例: { \"max-ten\": 5 }",
+        "description": "ルールごとの有効・無効か重要度。上限のあるルールには数も書けます。例: { \"typo\": \"error\", \"max-ten\": 5 }",
         "properties": properties,
     })
 }

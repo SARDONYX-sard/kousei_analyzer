@@ -3,7 +3,7 @@
 use std::{ops::Range, path::PathBuf};
 
 use kousei_ide::{Document, Position};
-use kousei_lint::Finding;
+use kousei_lint::{Finding, Severity};
 use lsp_types::{Diagnostic, DiagnosticSeverity, NumberOrString, Uri};
 
 /// The name of the diagnostics in the editor.
@@ -31,10 +31,19 @@ pub(crate) fn bytes(document: &Document, range: lsp_types::Range) -> Range<usize
 pub(crate) fn diagnostic(document: &Document, finding: &Finding) -> Diagnostic {
     Diagnostic {
         range: range(document, &finding.range),
-        severity: Some(DiagnosticSeverity::WARNING),
+        severity: Some(severity(finding.severity)),
         code: Some(NumberOrString::String(finding.rule.id().to_owned())),
         source: Some(SOURCE.to_owned()),
         message: finding.message.clone(),
         ..Diagnostic::default()
+    }
+}
+
+const fn severity(severity: Severity) -> DiagnosticSeverity {
+    match severity {
+        Severity::Error => DiagnosticSeverity::ERROR,
+        Severity::Warn => DiagnosticSeverity::WARNING,
+        Severity::Info => DiagnosticSeverity::INFORMATION,
+        Severity::Hint => DiagnosticSeverity::HINT,
     }
 }
