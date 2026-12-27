@@ -10,7 +10,6 @@ workflows:
         - 'actions/upload-artifact@v7.0.2'
         - 'ncipollo/release-action@v1.21.0'
         - 'swatinem/rust-cache@v2.9.3'
-        - 'taiki-e/install-action@v2.90.13'
     '.github/workflows/ci.yaml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v7.2.0'

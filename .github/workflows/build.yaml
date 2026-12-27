@@ -89,8 +89,7 @@ jobs:
       - name: Build
         run: cargo build --profile ${{ env.PROFILE }} --target ${{ matrix.job.target }}
 
-      # Neither has prebuilt binaries: cargo-binstall builds them from
-      # source, so the built ones are kept for the next runs.
+      # Neither has prebuilt binaries: the built ones are kept for the next runs.
       - name: Cache cargo-license
         id: license-tools
         uses: actions/cache@v6.1.0
@@ -102,9 +101,7 @@ jobs:
 
       - name: Install cargo-license
         if: steps.license-tools.outputs.cache-hit != 'true'
-        uses: taiki-e/install-action@v2.90.13
-        with:
-          tool: ${{ env.CARGO_LICENSE }},${{ env.CARGO_BUNDLE_LICENSES }}
+        run: cargo install --locked ${{ env.CARGO_LICENSE }} ${{ env.CARGO_BUNDLE_LICENSES }}
 
       # kousei_analyzer and the licenses of its dependencies, in build/pkg.
       - name: Collect outputs
